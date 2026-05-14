@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <title>休息期计算器</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f5;
+      --panel: #ffffff;
+      --text: #17211f;
+      --muted: #65716e;
+      --line: #dfe6e2;
+      --accent: #0f766e;
+      --accent-dark: #0b5f59;
+      --danger: #b42318;
+      --danger-bg: #fff0ed;
+      --ok: #157347;
+      --ok-bg: #edf8f1;
+      --warn: #9a5b00;
+      --warn-bg: #fff7e6;
+      --shadow: 0 12px 28px rgba(16, 24, 40, 0.08);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .app {
+      width: min(980px, 100%);
+      margin: 0 auto;
+      padding: 18px 14px 36px;
+    }
+
+    header {
+      padding: 10px 2px 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 7vw, 36px);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    @media (min-width: 760px) {
+      .grid.two { grid-template-columns: 1fr 1fr; }
+      .grid.three { grid-template-columns: 1fr 1fr 1fr; }
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      line-height: 1.25;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    input, select, button {
+      font: inherit;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+      padding: 10px 11px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .button-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      min-height: 42px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 9px 12px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #fff;
+      color: var(--accent-dark);
+      border-color: #b9d9d3;
+    }
+
+    button.danger {
+      background: #fff;
+      color: var(--danger);
+      border-color: #efc3bd;
+    }
+
+    button:active { transform: translateY(1px); }
+
+    .summary {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (min-width: 760px) {
+      .summary { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 92px;
+      background: #fbfcfb;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .crew-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .crew-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .crew-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .crew-title {
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .mini {
+      min-height: 34px;
+      padding: 6px 9px;
+      font-size: 13px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+
+    .ok { background: var(--ok-bg); color: var(--ok); }
+    .bad { background: var(--danger-bg); color: var(--danger); }
+    .warn { background: var(--warn-bg); color: var(--warn); }
+
+    .details {
+      display: grid;
+      gap: 6px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .details b {
+      color: var(--text);
+    }
+
+    .checkline {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 44px;
+      color: var(--text);
+      font-weight: 750;
+    }
+
+    .checkline input {
+      width: 20px;
+      min-height: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+    }
+
+    .note {
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      background: #eef7f6;
+      color: #24423f;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    .footer-actions {
+      position: sticky;
+      bottom: 0;
+      margin: 0 -14px;
+      padding: 10px 14px max(10px, env(safe-area-inset-bottom));
+      background: rgba(246, 247, 245, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+    }
+
+    .footer-actions .button-row {
+      margin: 0;
+    }
+
+    .footer-actions button {
+      flex: 1 1 150px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>休息期计算器</h1>
+      <p class="sub">输入航班签到时间，生成全组休息要求、最晚上一班落地时间和本次执勤截止时间。</p>
+    </header>
+
+    <section>
+      <h2>基础设置</h2>
+      <div class="grid two">
+        <label>
+          航班签到时间
+          <input id="briefingTime" type="datetime-local">
+        </label>
+        <label>
+          计划执勤结束时间
+          <input id="plannedEndTime" type="datetime-local">
+        </label>
+      </div>
+      <div class="grid two" style="margin-top:12px">
+        <label>
+          最低连续休息
+          <select id="minRestHours">
+            <option value="8">8 小时</option>
+            <option value="10" selected>10 小时</option>
+            <option value="12">12 小时</option>
+            <option value="14">14 小时</option>
+            <option value="custom">自定义</option>
+          </select>
+        </label>
+        <label>
+          自定义休息小时
+          <input id="customRestHours" type="number" min="0" step="0.25" placeholder="例如 10.5">
+        </label>
+      </div>
+      <div class="grid three" style="margin-top:12px">
+        <label class="checkline">
+          <input id="hasSplitRest" type="checkbox">
+          涉及早晚航班，中间休息不计入执勤期
+        </label>
+        <label>
+          中间休息小时
+          <input id="splitRestHours" type="number" min="0" step="1" value="0">
+        </label>
+        <label>
+          中间休息分钟
+          <input id="splitRestMinutes" type="number" min="0" max="59" step="1" value="0">
+        </label>
+      </div>
+      <div class="button-row">
+        <button id="useNow" type="button" class="secondary">填入当前时间</button>
+        <button id="saveSettings" type="button">保存设置</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>整组结果</h2>
+      <div class="summary">
+        <div class="metric">
+          <span>航班签到时间</span>
+          <strong id="restEnd">--</strong>
+        </div>
+        <div class="metric">
+          <span>最晚上一班落地</span>
+          <strong id="latestPreviousDutyEnd">--</strong>
+        </div>
+        <div class="metric">
+          <span>落地附加时间</span>
+          <strong>30分钟</strong>
+        </div>
+        <div class="metric">
+          <span>乘务组人数</span>
+          <strong id="crewCountMetric">--</strong>
+        </div>
+        <div class="metric">
+          <span>最大执勤期</span>
+          <strong id="maxDutyMetric">--</strong>
+        </div>
+        <div class="metric">
+          <span>中间休息顺延</span>
+          <strong id="splitRestMetric">--</strong>
+        </div>
+        <div class="metric">
+          <span>本次执勤截止</span>
+          <strong id="dutyDeadline">--</strong>
+        </div>
+        <div class="metric">
+          <span>计划是否超限</span>
+          <strong id="plannedStatus">--</strong>
+        </div>
+      </div>
+      <p class="note" style="margin:12px 0 0">本工具按你填写的小时数做时间推算；不同航司、局方、航段、时区和特殊运行规则可能不同，正式排班需以单位手册和适用法规为准。</p>
+    </section>
+
+    <section>
+      <div class="crew-head">
+        <h2 style="margin:0">乘务员列表</h2>
+        <button id="addCrew" type="button" class="secondary mini">添加人员</button>
+      </div>
+      <div id="crewList" class="crew-list"></div>
+    </section>
+
+    <div class="footer-actions">
+      <div class="button-row">
+        <button id="copyResult" type="button">复制结果</button>
+        <button id="clearAll" type="button" class="danger">清空</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const storageKey = "crewDutyCalculator.v1";
+    const briefingTime = document.querySelector("#briefingTime");
+    const plannedEndTime = document.querySelector("#plannedEndTime");
+    const minRestHours = document.querySelector("#minRestHours");
+    const customRestHours = document.querySelector("#customRestHours");
+    const hasSplitRest = document.querySelector("#hasSplitRest");
+    const splitRestHours = document.querySelector("#splitRestHours");
+    const splitRestMinutes = document.querySelector("#splitRestMinutes");
+    const crewList = document.querySelector("#crewList");
+    const restEnd = document.querySelector("#restEnd");
+    const latestPreviousDutyEnd = document.querySelector("#latestPreviousDutyEnd");
+    const crewCountMetric = document.querySelector("#crewCountMetric");
+    const maxDutyMetric = document.querySelector("#maxDutyMetric");
+    const splitRestMetric = document.querySelector("#splitRestMetric");
+    const dutyDeadline = document.querySelector("#dutyDeadline");
+    const plannedStatus = document.querySelector("#plannedStatus");
+
+    let crew = [
+      { name: "乘务长", previousEnd: "" },
+      { name: "头等舱", previousEnd: "" },
+      { name: "普通舱", previousEnd: "" },
+      { name: "普通舱", previousEnd: "" }
+    ];
+
+    function pad(value) {
+      return String(value).padStart(2, "0");
+    }
+
+    function toInputValue(date) {
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function parseLocalDate(value) {
+      if (!value) return null;
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    function formatDate(date) {
+      if (!date) return "--";
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function addHours(date, hours) {
+      return new Date(date.getTime() + Number(hours) * 60 * 60 * 1000);
+    }
+
+    function diffHours(from, to) {
+      return (to.getTime() - from.getTime()) / 36e5;
+    }
+
+    function roundHour(value) {
+      return `${Math.floor(value)}小时${Math.round((value % 1) * 60)}分钟`;
+    }
+
+    function getRestHours() {
+      if (minRestHours.value === "custom") {
+        return Number(customRestHours.value || 0);
+      }
+      return Number(minRestHours.value || 0);
+    }
+
+    function getLandingBufferHours() {
+      return 0.5;
+    }
+
+    function getMaxDutyHours() {
+      return 14 + Math.max(0, crew.length - 4) * 2;
+    }
+
+    function getSplitRestHours() {
+      if (!hasSplitRest.checked) return 0;
+      const hours = Number(splitRestHours.value || 0);
+      const minutes = Number(splitRestMinutes.value || 0);
+      return Math.max(0, hours) + Math.max(0, minutes) / 60;
+    }
+
+    function normalizeCrewNames(list) {
+      return list.map((member) => {
+        if (member.name === "乘务员 1") return { ...member, name: "头等舱" };
+        if (member.name === "乘务员 2" || member.name === "乘务员 3" || /^乘务员 \d+$/.test(member.name || "")) {
+          return { ...member, name: "普通舱" };
+        }
+        return member;
+      });
+    }
+
+    function getState() {
+      return {
+        briefingTime: briefingTime.value,
+        plannedEndTime: plannedEndTime.value,
+        minRestHours: minRestHours.value,
+        customRestHours: customRestHours.value,
+        hasSplitRest: hasSplitRest.checked,
+        splitRestHours: splitRestHours.value,
+        splitRestMinutes: splitRestMinutes.value,
+        crew
+      };
+    }
+
+    function save() {
+      localStorage.setItem(storageKey, JSON.stringify(getState()));
+    }
+
+    function load() {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) {
+        const now = new Date();
+        now.setSeconds(0, 0);
+        briefingTime.value = toInputValue(now);
+        plannedEndTime.value = toInputValue(addHours(now, 10));
+        return;
+      }
+      try {
+        const data = JSON.parse(raw);
+        briefingTime.value = data.briefingTime || "";
+        plannedEndTime.value = data.plannedEndTime || "";
+        minRestHours.value = data.minRestHours || "10";
+        customRestHours.value = data.customRestHours || "";
+        hasSplitRest.checked = Boolean(data.hasSplitRest);
+        splitRestHours.value = data.splitRestHours || "0";
+        splitRestMinutes.value = data.splitRestMinutes || "0";
+        crew = Array.isArray(data.crew) && data.crew.length ? normalizeCrewNames(data.crew) : crew;
+      } catch {
+        localStorage.removeItem(storageKey);
+      }
+    }
+
+    function renderCrew() {
+      crewList.innerHTML = "";
+      const briefing = parseLocalDate(briefingTime.value);
+      const restHours = getRestHours();
+      const landingBufferHours = getLandingBufferHours();
+      crew.forEach((member, index) => {
+        const previousEnd = parseLocalDate(member.previousEnd);
+        let statusText = "待填写上一班落地时间";
+        let statusClass = "warn";
+        let restText = "--";
+
+        if (briefing && previousEnd) {
+          const actualRest = diffHours(addHours(previousEnd, landingBufferHours), briefing);
+          restText = roundHour(Math.max(0, actualRest));
+          if (actualRest >= restHours) {
+            statusText = "休息满足";
+            statusClass = "ok";
+          } else {
+            statusText = `休息不足，少 ${roundHour(restHours - actualRest)}`;
+            statusClass = "bad";
+          }
+        }
+
+        const card = document.createElement("div");
+        card.className = "crew-card";
+        card.innerHTML = `
+          <div class="crew-head">
+            <div class="crew-title">${escapeHtml(member.name || "普通舱")}</div>
+            <button type="button" class="danger mini" data-remove="${index}">删除</button>
+          </div>
+          <div class="grid two">
+            <label>
+              姓名/岗位
+              <input type="text" value="${escapeAttr(member.name || "")}" data-name="${index}" placeholder="例如 乘务长">
+            </label>
+            <label>
+              上一班落地时间
+              <input type="datetime-local" value="${escapeAttr(member.previousEnd || "")}" data-previous="${index}">
+            </label>
+          </div>
+          <span class="status ${statusClass}">${statusText}</span>
+          <div class="details">
+            <div>实际休息：<b>${restText}</b></div>
+            <div>本次执勤截止：<b>${dutyDeadline.textContent}</b></div>
+          </div>
+        `;
+        crewList.appendChild(card);
+      });
+    }
+
+    function calculate() {
+      const briefing = parseLocalDate(briefingTime.value);
+      const plannedEnd = parseLocalDate(plannedEndTime.value);
+      const restHours = getRestHours();
+      const landingBufferHours = getLandingBufferHours();
+      const dutyHours = getMaxDutyHours();
+      const splitHours = getSplitRestHours();
+
+      if (!briefing) {
+        restEnd.textContent = "--";
+        latestPreviousDutyEnd.textContent = "--";
+        crewCountMetric.textContent = `${crew.length}人`;
+        maxDutyMetric.textContent = `${dutyHours}小时`;
+        splitRestMetric.textContent = hasSplitRest.checked ? roundHour(splitHours) : "未启用";
+        dutyDeadline.textContent = "--";
+        plannedStatus.textContent = "--";
+        renderCrew();
+        return;
+      }
+
+      const latestPrevious = addHours(briefing, -(restHours + landingBufferHours));
+      const deadline = addHours(briefing, dutyHours + splitHours);
+      restEnd.textContent = formatDate(briefing);
+      latestPreviousDutyEnd.textContent = formatDate(latestPrevious);
+      crewCountMetric.textContent = `${crew.length}人`;
+      maxDutyMetric.textContent = `${dutyHours}小时`;
+      splitRestMetric.textContent = hasSplitRest.checked ? roundHour(splitHours) : "未启用";
+      dutyDeadline.textContent = formatDate(deadline);
+
+      if (!plannedEnd) {
+        plannedStatus.textContent = "未填写";
+      } else if (plannedEnd.getTime() <= deadline.getTime()) {
+        plannedStatus.textContent = "未超限";
+      } else {
+        plannedStatus.textContent = `超 ${roundHour(diffHours(deadline, plannedEnd))}`;
+      }
+
+      renderCrew();
+      save();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function escapeAttr(value) {
+      return escapeHtml(value);
+    }
+
+    function buildTextResult() {
+      const lines = [
+        "乘务组休息与执勤结果",
+        `航班签到时间：${formatDate(parseLocalDate(briefingTime.value))}`,
+        `最低连续休息：${getRestHours()}小时`,
+        `落地附加时间：30分钟`,
+        `乘务组人数：${crew.length}人`,
+        `最大执勤：${getMaxDutyHours()}小时`,
+        `中间休息顺延：${hasSplitRest.checked ? roundHour(getSplitRestHours()) : "未启用"}`,
+        `航班签到时间：${restEnd.textContent}`,
+        `最晚上一班落地：${latestPreviousDutyEnd.textContent}`,
+        `本次执勤截止：${dutyDeadline.textContent}`,
+        `计划状态：${plannedStatus.textContent}`,
+        "",
+        "人员检查："
+      ];
+
+      const briefing = parseLocalDate(briefingTime.value);
+      const restHours = getRestHours();
+      const landingBufferHours = getLandingBufferHours();
+      crew.forEach((member, index) => {
+        const previous = parseLocalDate(member.previousEnd);
+        let status = "待填写";
+        if (briefing && previous) {
+          const actual = diffHours(addHours(previous, landingBufferHours), briefing);
+          status = actual >= restHours ? `满足，实际休息${roundHour(actual)}` : `不足，实际休息${roundHour(Math.max(0, actual))}`;
+        }
+        lines.push(`${index + 1}. ${member.name || "未命名"}：${status}`);
+      });
+      return lines.join("\n");
+    }
+
+    document.querySelector("#useNow").addEventListener("click", () => {
+      const now = new Date();
+      now.setSeconds(0, 0);
+      briefingTime.value = toInputValue(now);
+      calculate();
+    });
+
+    document.querySelector("#saveSettings").addEventListener("click", () => {
+      save();
+      calculate();
+      alert("已保存");
+    });
+
+    document.querySelector("#addCrew").addEventListener("click", () => {
+      crew.push({ name: "普通舱", previousEnd: "" });
+      calculate();
+    });
+
+    document.querySelector("#clearAll").addEventListener("click", () => {
+      if (!confirm("确定清空全部输入吗？")) return;
+      localStorage.removeItem(storageKey);
+      crew = [
+        { name: "乘务长", previousEnd: "" },
+        { name: "头等舱", previousEnd: "" },
+        { name: "普通舱", previousEnd: "" },
+        { name: "普通舱", previousEnd: "" }
+      ];
+      const now = new Date();
+      now.setSeconds(0, 0);
+      briefingTime.value = toInputValue(now);
+      plannedEndTime.value = toInputValue(addHours(now, 10));
+      minRestHours.value = "10";
+      customRestHours.value = "";
+      hasSplitRest.checked = false;
+      splitRestHours.value = "0";
+      splitRestMinutes.value = "0";
+      calculate();
+    });
+
+    document.querySelector("#copyResult").addEventListener("click", async () => {
+      const text = buildTextResult();
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("结果已复制");
+      } catch {
+        const area = document.createElement("textarea");
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+        alert("结果已复制");
+      }
+    });
+
+    crewList.addEventListener("input", (event) => {
+      const nameIndex = event.target.dataset.name;
+      const previousIndex = event.target.dataset.previous;
+      if (nameIndex !== undefined) crew[Number(nameIndex)].name = event.target.value;
+      if (previousIndex !== undefined) crew[Number(previousIndex)].previousEnd = event.target.value;
+      calculate();
+    });
+
+    crewList.addEventListener("click", (event) => {
+      const removeIndex = event.target.dataset.remove;
+      if (removeIndex === undefined) return;
+      crew.splice(Number(removeIndex), 1);
+      calculate();
+    });
+
+    [briefingTime, plannedEndTime, minRestHours, customRestHours, hasSplitRest, splitRestHours, splitRestMinutes].forEach((input) => {
+      input.addEventListener("input", calculate);
+      input.addEventListener("change", calculate);
+    });
+
+    load();
+    calculate();
+  </script>
+</body>
+</html>
